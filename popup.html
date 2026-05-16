@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body {
+      width: 380px;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+      color: #1f2937;
+      background: #f9fafb;
+    }
+    .header {
+      background: #2563eb;
+      color: white;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .status-badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.2);
+    }
+    .status-badge.ok { background: #22c55e; }
+    .status-badge.warn { background: #f59e0b; }
+    .status-badge.err { background: #ef4444; }
+    .content { padding: 12px 16px; }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .course-list { margin: 8px 0; }
+    .course-item {
+      background: white;
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-bottom: 6px;
+      border: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .course-name { font-weight: 500; font-size: 13px; }
+    .course-status { font-size: 11px; }
+    .course-status.ok { color: #22c55e; }
+    .course-status.warn { color: #f59e0b; }
+    .course-status.err { color: #ef4444; }
+    .course-status.init { color: #9ca3af; }
+    .notification-list { margin: 8px 0; max-height: 200px; overflow-y: auto; }
+    .notification-item {
+      padding: 6px 0;
+      border-bottom: 1px solid #f3f4f6;
+      font-size: 12px;
+    }
+    .notification-item .course-tag {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1d4ed8;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 11px;
+      margin-right: 4px;
+    }
+    .notification-item .time {
+      color: #9ca3af;
+      font-size: 11px;
+      float: right;
+    }
+    .notification-item .msg {
+      margin-top: 2px;
+      word-break: break-all;
+    }
+    .add-form {
+      background: #f0f4ff;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin: 8px 0;
+      border: 1px solid #bfdbfe;
+    }
+    .add-form input {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      font-size: 12px;
+      margin-bottom: 6px;
+      box-sizing: border-box;
+    }
+    .add-form .btn-row { display: flex; gap: 6px; }
+    .add-form .btn-row button { flex: 1; padding: 5px 8px; font-size: 11px; border-radius: 4px; border: 1px solid #d1d5db; cursor: pointer; }
+    .add-form .btn-row button.primary { background: #2563eb; color: white; border-color: #2563eb; }
+    .add-form .btn-row button:hover { filter: brightness(0.95); }
+    .add-form .hint { font-size: 11px; color: #6b7280; margin-top: 4px; }
+    .add-form .msg { font-size: 11px; margin-top: 4px; padding: 3px 6px; border-radius: 3px; }
+    .add-form .msg.success { background: #dcfce7; color: #16a34a; }
+    .add-form .msg.error { background: #fee2e2; color: #dc2626; }
+    .actions {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px;
+      border-top: 1px solid #e5e7eb;
+    }
+    .actions button {
+      flex: 1;
+      padding: 6px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 5px;
+      background: white;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .actions button:hover { background: #f3f4f6; }
+    .actions button.primary { background: #2563eb; color: white; border-color: #2563eb; }
+    .actions button.primary:hover { background: #1d4ed8; }
+    .empty {
+      text-align: center;
+      color: #9ca3af;
+      padding: 20px 0;
+      font-size: 12px;
+    }
+    .empty a { color: #2563eb; text-decoration: none; }
+    .empty a:hover { text-decoration: underline; }
+    .hidden { display: none; }
+    .visible { display: block; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>iSpace 成绩通知</h1>
+    <span class="status-badge" id="statusBadge">--</span>
+  </div>
+  <div class="content">
+    <div class="info-row">
+      <span>上次检查</span>
+      <span id="lastCheck">--</span>
+    </div>
+    <div class="info-row">
+      <span>下次检查</span>
+      <span id="nextCheck">--</span>
+    </div>
+    <div class="course-list" id="courseList"></div>
+    <div class="add-form" id="addForm">
+      <input type="text" id="inputName" placeholder="课程名称（如：商业数据分析）">
+      <input type="text" id="inputUrl" placeholder="成绩页面 URL（从地址栏复制）">
+      <div class="btn-row">
+        <button class="primary" id="btnAddCourse">添加课程</button>
+        <button id="btnOpenSettings">详细设置</button>
+      </div>
+      <div class="hint">先在 iSpace 打开成绩页面，复制地址栏 URL 粘贴到上面</div>
+      <div id="addMsg" class="msg hidden"></div>
+    </div>
+    <div id="notificationSection">
+      <div style="font-size:12px;font-weight:500;margin:8px 0 4px;color:#374151;">最近通知</div>
+      <div class="notification-list" id="notificationList"></div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="primary" id="btnCheckNow">立即检查</button>
+    <button id="btnOptions">设置</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# IDE
+.vscode/
+.idea/
+*.suo
+*.user
+*.sln.docstates
+
+# Python (icon generation script)
+*.py
+
+# OneDrive temp files
+*.docx
+
+# Git
+.git/

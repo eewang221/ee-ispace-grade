@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>iSpace 成绩通知 - 设置</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      color: #1f2937;
+      background: #f3f4f6;
+      padding: 24px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    h1 { font-size: 20px; margin-bottom: 20px; }
+    h2 { font-size: 16px; margin-bottom: 12px; color: #374151; }
+    .card {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 16px;
+      border: 1px solid #e5e7eb;
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 4px;
+      color: #374151;
+    }
+    .form-group .hint {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-top: 2px;
+    }
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 5px;
+      font-size: 13px;
+    }
+    input[type="text"]:focus, input[type="number"]:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37,99,235,0.1);
+    }
+    input[type="number"] { width: 100px; }
+    button {
+      padding: 8px 16px;
+      border: 1px solid #d1d5db;
+      border-radius: 5px;
+      background: white;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    button:hover { background: #f3f4f6; }
+    button.primary { background: #2563eb; color: white; border-color: #2563eb; }
+    button.primary:hover { background: #1d4ed8; }
+    button.danger { color: #dc2626; border-color: #fca5a5; }
+    button.danger:hover { background: #fef2f2; }
+    button.small { padding: 4px 8px; font-size: 12px; }
+
+    .course-form {
+      background: #f9fafb;
+      border-radius: 6px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid #e5e7eb;
+    }
+    .course-form .row { display: flex; gap: 10px; margin-bottom: 8px; }
+    .course-form .row .field { flex: 1; }
+    .course-form .row .field label { font-size: 12px; margin-bottom: 2px; }
+    .course-form .actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+    .course-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      background: #f9fafb;
+    }
+    .course-item .info { flex: 1; }
+    .course-item .name { font-weight: 500; font-size: 14px; }
+    .course-item .url { font-size: 11px; color: #9ca3af; word-break: break-all; }
+    .course-item .actions { display: flex; gap: 6px; margin-left: 12px; }
+
+    .notification-item {
+      padding: 8px 0;
+      border-bottom: 1px solid #f3f4f6;
+      font-size: 13px;
+    }
+    .notification-item:last-child { border-bottom: none; }
+    .notification-item .meta { color: #6b7280; font-size: 12px; }
+    .notification-item .msg { margin-top: 2px; }
+
+    .status-bar {
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+    .status-bar.info { background: #dbeafe; color: #1d4ed8; }
+    .status-bar.success { background: #dcfce7; color: #16a34a; }
+    .status-bar.error { background: #fee2e2; color: #dc2626; }
+    .status-bar.warn { background: #fef3c7; color: #d97706; }
+
+    .hidden { display: none; }
+    .mt-12 { margin-top: 12px; }
+    .flex { display: flex; gap: 8px; align-items: center; }
+  </style>
+</head>
+<body>
+  <h1>iSpace 成绩通知 - 设置</h1>
+
+  <div id="statusBar" class="status-bar hidden"></div>
+
+  <div class="card">
+    <h2>检查间隔</h2>
+    <div class="form-group">
+      <label>每 <input type="number" id="checkInterval" min="5" max="480" value="30"> 分钟检查一次</label>
+      <div class="hint">建议 15-60 分钟，太频繁可能被限制访问</div>
+    </div>
+    <button class="primary" id="btnSaveInterval">保存间隔</button>
+  </div>
+
+  <div class="card">
+    <h2>课程管理</h2>
+    <p style="font-size:13px;color:#6b7280;margin-bottom:12px;">
+      添加你要监控成绩的课程。成绩页面 URL 请在浏览器中打开 iSpace 对应课程的成绩页面后复制地址栏 URL。
+    </p>
+
+    <div id="courseList"></div>
+
+    <button id="btnAddCourse" class="primary" style="margin-top:8px;">+ 添加课程</button>
+    <button id="btnCheckNow" style="margin-left:8px;">立即检查所有课程</button>
+  </div>
+
+  <div class="card">
+    <h2>通知历史</h2>
+    <div class="flex" style="margin-bottom:8px;">
+      <button id="btnRefreshNotifications" class="small">刷新</button>
+      <button id="btnClearNotifications" class="small danger">清除历史</button>
+    </div>
+    <div id="notificationList"></div>
+  </div>
+
+  <div class="card">
+    <h2>使用说明</h2>
+    <ol style="font-size:13px;color:#6b7280;line-height:1.8;padding-left:20px;">
+      <li>在浏览器中登录 iSpace</li>
+      <li>进入某门课程，点击"成绩/Gradebook"</li>
+      <li>复制地址栏 URL，添加到上方课程列表</li>
+      <li>设置检查间隔，保存</li>
+      <li>扩展会自动在后台检查，有新成绩时弹出桌面通知</li>
+    </ol>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

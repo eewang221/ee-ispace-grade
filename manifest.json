@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "iSpace 成绩通知",
+  "version": "1.0",
+  "description": "自动检测 iSpace (UIC) 课程成绩更新并发送桌面通知",
+  "permissions": [
+    "alarms",
+    "storage",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://ispace.uic.edu.cn/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_page": "options.html"
+}
